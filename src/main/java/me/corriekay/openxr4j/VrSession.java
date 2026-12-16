@@ -108,6 +108,10 @@ public final class VrSession implements AutoCloseable {
         float stickX;
         float stickY;
         boolean stickClick;
+        boolean triggerTouch;
+        boolean primaryTouch;
+        boolean secondaryTouch;
+        boolean stickTouch;
 
         /** One line describing this hand, used by {@link VrSession#toString()}. */
         String describe() {
@@ -127,6 +131,18 @@ public final class VrSession implements AutoCloseable {
             if (stickClick) {
                 buttons.append(" stickClick");
             }
+            if (triggerTouch) {
+                buttons.append(" triggerTouch");
+            }
+            if (primaryTouch) {
+                buttons.append(" primaryTouch");
+            }
+            if (secondaryTouch) {
+                buttons.append(" secondaryTouch");
+            }
+            if (stickTouch) {
+                buttons.append(" stickTouch");
+            }
             return String.format(java.util.Locale.ROOT, "%s trigger=%.2f grip=%.2f stick=(%+.2f, %+.2f)%s",
                     gripPose, trigger, grip, stickX, stickY, buttons);
         }
@@ -141,6 +157,10 @@ public final class VrSession implements AutoCloseable {
             stickX = 0f;
             stickY = 0f;
             stickClick = false;
+            triggerTouch = false;
+            primaryTouch = false;
+            secondaryTouch = false;
+            stickTouch = false;
         }
     }
 
@@ -177,6 +197,10 @@ public final class VrSession implements AutoCloseable {
     private XrAction menuAction;
     private XrAction stickAction;
     private XrAction stickClickAction;
+    private XrAction triggerTouchAction;
+    private XrAction primaryTouchAction;
+    private XrAction secondaryTouchAction;
+    private XrAction stickTouchAction;
     private XrAction hapticAction;
 
     private final long[] handPaths = new long[2];
@@ -1171,6 +1195,29 @@ public final class VrSession implements AutoCloseable {
         return hands[hand.ordinal()].stickClick;
     }
 
+    /**
+     * Whether a finger is resting on the trigger, pulled or not. Like the other
+     * touch readings, it is always false on controllers without touch sensors.
+     */
+    public boolean triggerTouched(Hand hand) {
+        return hands[hand.ordinal()].triggerTouch;
+    }
+
+    /** Whether a finger is resting on the lower face button, pressed or not. */
+    public boolean primaryButtonTouched(Hand hand) {
+        return hands[hand.ordinal()].primaryTouch;
+    }
+
+    /** Whether a finger is resting on the upper face button, pressed or not. */
+    public boolean secondaryButtonTouched(Hand hand) {
+        return hands[hand.ordinal()].secondaryTouch;
+    }
+
+    /** Whether a finger is resting on the thumbstick, moved or not. */
+    public boolean thumbstickTouched(Hand hand) {
+        return hands[hand.ordinal()].stickTouch;
+    }
+
     // ------------------------------------------------------------------
     // Haptics
     // ------------------------------------------------------------------
@@ -1560,6 +1607,10 @@ public final class VrSession implements AutoCloseable {
             menuAction = action("menu_button", "Menu button", XR10.XR_ACTION_TYPE_BOOLEAN_INPUT);
             stickAction = action("thumbstick", "Thumbstick", XR10.XR_ACTION_TYPE_VECTOR2F_INPUT);
             stickClickAction = action("thumbstick_click", "Thumbstick click", XR10.XR_ACTION_TYPE_BOOLEAN_INPUT);
+            triggerTouchAction = action("trigger_touch", "Trigger touch", XR10.XR_ACTION_TYPE_BOOLEAN_INPUT);
+            primaryTouchAction = action("primary_button_touch", "Primary button touch", XR10.XR_ACTION_TYPE_BOOLEAN_INPUT);
+            secondaryTouchAction = action("secondary_button_touch", "Secondary button touch", XR10.XR_ACTION_TYPE_BOOLEAN_INPUT);
+            stickTouchAction = action("thumbstick_touch", "Thumbstick touch", XR10.XR_ACTION_TYPE_BOOLEAN_INPUT);
             hapticAction = action("haptic", "Haptic", XR10.XR_ACTION_TYPE_VIBRATION_OUTPUT);
 
             suggestBindings();
@@ -1603,6 +1654,14 @@ public final class VrSession implements AutoCloseable {
                 stickAction, "/user/hand/right/input/thumbstick",
                 stickClickAction, "/user/hand/left/input/thumbstick/click",
                 stickClickAction, "/user/hand/right/input/thumbstick/click",
+                triggerTouchAction, "/user/hand/left/input/trigger/touch",
+                triggerTouchAction, "/user/hand/right/input/trigger/touch",
+                primaryTouchAction, "/user/hand/left/input/x/touch",
+                primaryTouchAction, "/user/hand/right/input/a/touch",
+                secondaryTouchAction, "/user/hand/left/input/y/touch",
+                secondaryTouchAction, "/user/hand/right/input/b/touch",
+                stickTouchAction, "/user/hand/left/input/thumbstick/touch",
+                stickTouchAction, "/user/hand/right/input/thumbstick/touch",
                 hapticAction, "/user/hand/left/output/haptic",
                 hapticAction, "/user/hand/right/output/haptic");
 
@@ -1624,6 +1683,14 @@ public final class VrSession implements AutoCloseable {
                 stickAction, "/user/hand/right/input/thumbstick",
                 stickClickAction, "/user/hand/left/input/thumbstick/click",
                 stickClickAction, "/user/hand/right/input/thumbstick/click",
+                triggerTouchAction, "/user/hand/left/input/trigger/touch",
+                triggerTouchAction, "/user/hand/right/input/trigger/touch",
+                primaryTouchAction, "/user/hand/left/input/a/touch",
+                primaryTouchAction, "/user/hand/right/input/a/touch",
+                secondaryTouchAction, "/user/hand/left/input/b/touch",
+                secondaryTouchAction, "/user/hand/right/input/b/touch",
+                stickTouchAction, "/user/hand/left/input/thumbstick/touch",
+                stickTouchAction, "/user/hand/right/input/thumbstick/touch",
                 hapticAction, "/user/hand/left/output/haptic",
                 hapticAction, "/user/hand/right/output/haptic");
 
@@ -1827,6 +1894,10 @@ public final class VrSession implements AutoCloseable {
         state.secondary = readBoolean(secondaryAction);
         state.menu = readBoolean(menuAction);
         state.stickClick = readBoolean(stickClickAction);
+        state.triggerTouch = readBoolean(triggerTouchAction);
+        state.primaryTouch = readBoolean(primaryTouchAction);
+        state.secondaryTouch = readBoolean(secondaryTouchAction);
+        state.stickTouch = readBoolean(stickTouchAction);
 
         getInfo.action(stickAction);
         Results.check("Reading the thumbstick", XR10.xrGetActionStateVector2f(session, getInfo, vectorState));

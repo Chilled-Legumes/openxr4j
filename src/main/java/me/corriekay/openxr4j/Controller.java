@@ -89,6 +89,26 @@ public final class Controller {
         return session.thumbstickPressed(hand);
     }
 
+    /** Whether a finger is resting on the trigger, pulled or not. */
+    public boolean triggerTouched() {
+        return session.triggerTouched(hand);
+    }
+
+    /** Whether a finger is resting on the lower face button (A or X), pressed or not. */
+    public boolean primaryButtonTouched() {
+        return session.primaryButtonTouched(hand);
+    }
+
+    /** Whether a finger is resting on the upper face button (B or Y), pressed or not. */
+    public boolean secondaryButtonTouched() {
+        return session.secondaryButtonTouched(hand);
+    }
+
+    /** Whether a finger is resting on the thumbstick, moved or not. */
+    public boolean thumbstickTouched() {
+        return session.thumbstickTouched(hand);
+    }
+
     /** Continuous vibration at {@code strength} (0 to 1) until {@link #stopVibration()}. */
     public void vibrate(float strength) {
         session.vibrate(hand, strength);

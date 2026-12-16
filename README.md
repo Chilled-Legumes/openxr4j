@@ -56,6 +56,7 @@ Early, and Linux only so far. It has been run on SteamVR with a Quest Pro.
 | Input-only session, no graphics (`VrSession.openInputOnly`) | Works. Blocks until the session has started |
 | Controller poses, grips, thumbsticks, thumbstick click, controller type | Work. The headset has to be worn, or its controllers stop tracking |
 | Triggers and face buttons (A, B, X, Y) | Work |
+| Touch sensing on the trigger, thumbstick and face buttons (`triggerTouched` and the rest) | Works |
 | Haptics (`VrSession.vibrate`), timed and continuous | Work. The continuous form holds until stopped |
 | Menu button | Written, but on SteamVR with a Quest Pro neither menu button reaches the application: SteamVR keeps the left one for its dashboard, the headset the right one |
 | Drawing to the headset (`VrSession.open(name)` or `open(name, glfwWindow)`, `beginFrame`, `Eye.draw`, `endFrame`, eye and head poses, view and projection matrices, `createWindow`) | Works, with openxr4j's own hidden window or one handed in. OpenGL through GLFW on X11 only |
